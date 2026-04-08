@@ -74,6 +74,4 @@ src/lifecycle/
 └── utils/         # Shared Plotly visualization helpers
 ```
 
-## License
 
-MIT
