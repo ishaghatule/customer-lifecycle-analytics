@@ -1,0 +1,69 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name = "customer-lifecycle-analytics"
+version = "0.1.0"
+description = "End-to-end customer lifecycle analytics for food-delivery marketplaces"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [
+    {name = "Senior Data Scientist"}
+]
+keywords = ["analytics", "customer-lifecycle", "churn", "ltv", "segmentation"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "scipy>=1.11",
+    "scikit-learn>=1.3",
+    "xgboost>=2.0",
+    "lifetimes>=0.11.3",
+    "plotly>=5.17",
+    "streamlit>=1.28",
+    "shap>=0.43",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4",
+    "pytest-cov>=4.1",
+    "ruff>=0.1",
+    "nbformat>=5.9",
+    "ipykernel>=6.26",
+]
+
+[project.urls]
+Homepage = "https://github.com/username/customer-lifecycle-analytics"
+Repository = "https://github.com/username/customer-lifecycle-analytics"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--cov=lifecycle --cov-report=term-missing --cov-fail-under=80"
+
+[tool.coverage.run]
+source = ["src/lifecycle"]
+omit = ["tests/*"]
