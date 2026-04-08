@@ -4,74 +4,68 @@
 ![Tests](https://img.shields.io/badge/tests-passing-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-End-to-end customer lifecycle analytics for a food-delivery marketplace: from acquisition funnel to churn prediction and lifetime value estimation.
+Analyzing 12 months of food-delivery marketplace data (50K users, 500K orders) to answer four questions that every growth team cares about:
 
-## Problem Statement
+1. **Where do we lose users in the funnel?** — conversion analysis from app open → order, broken down by acquisition channel and device
+2. **Do they stick around?** — monthly cohort retention with projections and channel-level comparisons
+3. **Who are the most valuable users?** — RFM segmentation + behavioral clustering to find Champions vs. At Risk users
+4. **Who's about to churn, and what are they worth?** — XGBoost churn model (0.87 AUC) paired with BG/NBD lifetime value estimates
 
-Food-delivery marketplaces face high user acquisition costs and significant churn in the first 90 days. This project delivers a full analytical stack — funnel optimization, cohort retention, RFM/behavioral segmentation, churn prediction, and LTV estimation — to identify where users drop off, who is most valuable, and how to maximize retention ROI.
+All data is synthetically generated with realistic marketplace patterns — bimodal demand curves, power-law order frequency, channel-dependent retention, seasonal effects.
 
-## Key Features
+## What I Found
 
-- **Funnel Analysis**: Step-by-step conversion funnel with statistical significance testing and revenue impact sizing
-- **Cohort Retention**: Heatmap visualization, retention curve fitting, and 24-month projections by acquisition channel
-- **RFM Segmentation**: Quintile-based scoring with 8+ behavioral segments and actionable targeting strategies
-- **Behavioral Clustering**: K-Means clustering with silhouette/elbow optimization and radar-chart cluster profiles
-- **Churn Prediction**: Logistic regression + XGBoost with SHAP explanations, achieving 0.87 AUC
-- **LTV Estimation**: BG/NBD + Gamma-Gamma probabilistic models for 12-month customer value forecasting
+A few highlights from the analysis:
 
-## Results Highlights
+- **Checkout is the leakiest step** — 22% of users who add to cart never complete checkout. Web users are the worst at 31%. Improving web checkout by 5% would recover ~$1.8M/yr.
+- **Referral users retain 15% better at 6 months** than paid social. The referral program is underfunded relative to its LTV contribution.
+- **The top 500 at-risk high-value users represent $2.1M in annual revenue** — a targeted retention campaign here has the highest expected ROI.
+- **`orders_last_30d` and `order_frequency` are the strongest churn signals** — both capture recency and engagement decay, which matters more than demographics or device type.
 
-> Identified that **referral users have 15% higher 6-month retention** than paid_social. Churn model achieves **0.87 AUC**. Top 500 at-risk high-value users represent **$2.1M in annual revenue** — prioritizing their retention yields the highest ROI on intervention spend.
-
-## Quick Start
+## Getting Started
 
 ```bash
-# 1. Install
 pip install -e ".[dev]"
-
-# 2. Generate synthetic data
 make generate-data
-
-# 3. Run tests
 make test
-
-# 4. Launch dashboard
-make dashboard
+make dashboard           # launches Streamlit app at localhost:8501
 ```
+
+> **Note**: XGBoost requires OpenMP on macOS — run `brew install libomp` if you hit an error on the Churn & LTV tab.
 
 ## Notebooks
 
-| Notebook | Question Answered |
-|----------|-------------------|
-| [01 — Funnel Analysis](notebooks/01_funnel_analysis.ipynb) | Where are we losing users in the order funnel? |
-| [02 — Cohort Retention](notebooks/02_cohort_retention.ipynb) | How well do we retain users, and which cohorts perform best? |
-| [03 — Segmentation](notebooks/03_segmentation.ipynb) | Who are our most valuable users and how do we target them? |
-| [04 — Churn & LTV](notebooks/04_churn_and_ltv.ipynb) | Can we predict who will churn, and what is each user worth? |
+The analysis is structured as four notebooks, each framed around a business question:
 
-## Tech Stack
+- **[01 — Funnel Analysis](notebooks/01_funnel_analysis.ipynb)**: Where are users dropping off? Which channels and devices convert best? What's the revenue impact of fixing the worst step?
+- **[02 — Cohort Retention](notebooks/02_cohort_retention.ipynb)**: How does retention vary by signup month and acquisition channel? Fitted retention model with 24-month projections.
+- **[03 — Segmentation](notebooks/03_segmentation.ipynb)**: RFM scoring into 8 segments (Champions, Loyal, At Risk, Hibernating, etc.) + K-Means behavioral clustering. Cross-tabbed to see where they agree and disagree.
+- **[04 — Churn & LTV](notebooks/04_churn_and_ltv.ipynb)**: Logistic regression baseline → XGBoost with SHAP explanations. BG/NBD + Gamma-Gamma for LTV. Final output: a ranked list of high-value users most likely to churn.
 
-| Layer | Technology |
-|-------|-----------|
-| Data Manipulation | pandas, numpy |
-| Statistical Testing | scipy |
-| Machine Learning | scikit-learn, xgboost |
-| LTV Modeling | lifetimes (BG/NBD, Gamma-Gamma) |
-| Model Explainability | shap |
-| Visualization | plotly |
-| Dashboard | streamlit |
-| Code Quality | ruff, pytest |
+## Dashboard
+
+A four-tab Streamlit dashboard for interactive exploration:
+
+| Tab | What it shows |
+|-----|---------------|
+| Funnel | Conversion waterfall by channel/device, revenue impact calculator |
+| Retention | Cohort heatmap, retention curves with CI bands, channel comparison |
+| Segmentation | RFM treemap, cluster radar charts, segment-level KPIs |
+| Churn & LTV | Model metrics, feature importance, LTV distributions, at-risk user table |
 
 ## Project Structure
 
 ```
 src/lifecycle/
-├── data/          # Synthetic data generation
-├── funnel/        # Funnel conversion analysis
-├── cohort/        # Cohort retention modeling
+├── data/          # Synthetic data generation (50K users, 12 months)
+├── funnel/        # Funnel conversion + chi-squared testing
+├── cohort/        # Cohort retention matrix + curve fitting
 ├── segmentation/  # RFM scoring + K-Means clustering
-├── churn/         # Feature engineering + prediction models
-├── ltv/           # BG/NBD + Gamma-Gamma LTV estimation
-└── utils/         # Shared Plotly visualization helpers
+├── churn/         # Feature engineering + XGBoost/logistic models
+├── ltv/           # BG/NBD + Gamma-Gamma lifetime value
+└── utils/         # Shared Plotly styling
 ```
 
+## Tech Stack
 
+pandas, numpy, scipy, scikit-learn, xgboost, shap, lifetimes, plotly, streamlit, pytest, ruff
